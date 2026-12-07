@@ -15,9 +15,13 @@
 <body>
 <a class="skip" href="#packages">تخطَّ إلى الباقات</a>
 
+<!-- علامة النموذج: بتتملا من config.js (قسم demo) -->
+<div class="demobar" id="demoBar" role="note"></div>
+
 <header class="topbar" id="topbar">
   <div class="wrap topbar__inner">
     <a class="brand" href="#top" id="brandLockup" aria-label="الصفحة الرئيسية"></a>
+    <span class="demo-chip" id="demoChip" aria-hidden="true"></span>
     <nav class="nav" aria-label="روابط الصفحة">
       <a href="#packages">الباقات</a>
       <a href="#trust">مين إحنا</a>
@@ -77,9 +81,10 @@
   <!-- ============ TRUST ============ -->
   <section class="section trust" id="trust">
     <div class="wrap">
-      <h2 class="h2 trust__title">شركة شغّالة على الأرض، مش صفحة فيسبوك</h2>
+      <h2 class="h2 trust__title" id="trustTitle">شركة شغّالة على الأرض، مش صفحة فيسبوك</h2>
       <dl class="trust__row" id="trustRow"></dl>
       <p class="trust__licence" id="licenceLine"></p>
+      <p class="trust__note" id="trustNote"></p>
     </div>
   </section>
 

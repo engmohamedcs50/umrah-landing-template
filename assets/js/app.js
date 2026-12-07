@@ -50,6 +50,31 @@
     return m.hint ? m.label + " (" + m.hint + ")" : m.label;
   }
 
+  /* ---------- demo notice ----------
+     علامة النموذج: شريط فوق الهيدر + شيب صغير جوه الهيدر الثابت
+     عشان الصفحة تفضل واضحة إنها نموذج ولو حد سكرول لتحت.
+  ------------------------------------ */
+  var demo = C.demo || {};
+  var demoOff = demo.show === false;
+  var demoBar = $("#demoBar");
+  if (demoBar) {
+    if (demoOff) {
+      demoBar.parentNode.removeChild(demoBar);
+    } else {
+      demoBar.innerHTML =
+        '<span class="demobar__badge">' + esc(demo.badge || "صفحة تجريبية (نموذج)") + "</span>" +
+        (demo.text ? '<span class="demobar__text">' + esc(demo.text) + "</span>" : "");
+    }
+  }
+  var demoChip = $("#demoChip");
+  if (demoChip) {
+    if (demoOff) {
+      demoChip.parentNode.removeChild(demoChip);
+    } else {
+      demoChip.textContent = demo.chip || "نموذج";
+    }
+  }
+
   /* ---------- brand lockup ---------- */
   function lockup(size) {
     var initial = (brand.name || "?").trim().charAt(0);
@@ -251,6 +276,14 @@
     return "<div><dt>" + esc(it[1]) + '</dt><dd class="num">' + esc(it[0]) + "</dd></div>";
   }).join("");
   $("#licenceLine").textContent = (C.licence && C.licence.line) || "";
+
+  var trustTitleEl = $("#trustTitle");
+  if (trustTitleEl && trust.title) trustTitleEl.textContent = trust.title;
+  var trustNoteEl = $("#trustNote");
+  if (trustNoteEl) {
+    if (trust.note) trustNoteEl.textContent = trust.note;
+    else trustNoteEl.parentNode.removeChild(trustNoteEl);
+  }
 
   $("#faqList").innerHTML = faq.map(function (item, i) {
     return '<details class="qa"' + (i === 0 ? " open" : "") + ">" +

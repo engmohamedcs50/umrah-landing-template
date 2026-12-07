@@ -118,6 +118,28 @@ button,input,select,textarea{font:inherit;color:inherit}
   width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.85;display:inline-block
 }
 
+/* ---------- demo notice ---------- */
+.demobar{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:.4em .75em; text-align:center;
+  background:var(--brass); color:var(--ink);
+  padding:.6rem var(--pad);
+  font-size:.82rem; line-height:1.6;
+  border-block-end:1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.demobar__badge{
+  flex:0 0 auto; font-weight:600; font-size:.82rem;
+  border:1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius:999px; padding:.12em .75em; white-space:nowrap;
+  background:color-mix(in srgb, var(--paper) 60%, transparent);
+}
+.demobar__text{max-width:64em}
+.demo-chip{
+  flex:0 0 auto; font-size:.68rem; line-height:1.5; white-space:nowrap;
+  color:var(--brass); border:1px dashed color-mix(in srgb, var(--brass) 72%, transparent);
+  border-radius:999px; padding:.12em .6em;
+}
+
 /* ---------- topbar ---------- */
 .topbar{
   position:sticky; inset-block-start:0; z-index:60;
@@ -327,6 +349,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 .trust__licence::before{content:""; width:26px; height:1px; background:var(--brass)}
 
+.trust__note{
+  position:relative; margin:.9rem 0 0; font-size:.8rem; line-height:1.65;
+  color:var(--on-dark-soft); max-width:46em;
+}
+
 /* ---------- ask / form ---------- */
 .ask{display:grid; grid-template-columns:.9fr 1.1fr; gap:clamp(24px,4vw,56px); align-items:start}
 .ask__intro .btn{margin-block-start:1.6rem}
@@ -400,6 +427,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 @media (max-width: 760px){
   body{font-size:16px}
+  .demobar{font-size:.78rem; padding-block:.55rem; gap:.3em .5em}
+  .demobar__badge{font-size:.78rem}
+  .demo-chip{font-size:.64rem}
   .nav{display:none}
   .topbar__inner{min-height:58px}
   .hero__copy{padding-block-start:.4rem}
