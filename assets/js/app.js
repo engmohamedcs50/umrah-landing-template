@@ -15,6 +15,8 @@
   var hero = C.hero || {};
   var faq = C.faq || [];
   var WA_NUMBER = String(contact.whatsapp || "").replace(/\D/g, "");
+  /* liveContact:false = وضع النموذج: مفيش فتح واتساب ولا إرسال لأي مكان */
+  var LIVE = C.liveContact === true;
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -187,17 +189,94 @@
       "ممكن تفاصيل المتاح والتأكيد؟";
   }
 
+  /* في وضع النموذج: اللينك بيفضل محلي (#) والرسالة بتتخزن على العنصر
+     عشان المعاينة المحلية تعرضها. مفيش أي wa.me بيتحط في href. */
+  function setWaLink(a, message) {
+    if (LIVE) {
+      a.setAttribute("href", waHref(message));
+      a.removeAttribute("data-demo-msg");
+    } else {
+      a.setAttribute("href", "#");
+      a.setAttribute("data-demo-msg", message);
+    }
+  }
+
   function syncLinks() {
     $$(".wa-link").forEach(function (a) {
       var pkgId = a.getAttribute("data-pkg");
-      if (pkgId) {
-        var p = packages.filter(function (x) { return x.id === pkgId; })[0];
-        a.setAttribute("href", waHref(packageMessage(p)));
-      } else {
-        a.setAttribute("href", waHref(filterMessage()));
+      var p = pkgId ? packages.filter(function (x) { return x.id === pkgId; })[0] : null;
+      setWaLink(a, p ? packageMessage(p) : filterMessage());
+    });
+    $$("[data-empty-wa]").forEach(function (a) { setWaLink(a, filterMessage()); });
+  }
+
+  /* ---------- معاينة محلية (وضع النموذج) ----------
+     أي زرار واتساب أو زرار تواصل أو الفورم، في وضع النموذج، بيعرض
+     معاينة محلية جوه الصفحة. مفيش window.open، مفيش تحويل لأي
+     صفحة، ومفيش fetch لأي endpoint.
+  ---------------------------------------------- */
+  var previewEl = null;
+  var lastFocus = null;
+
+  function buildPreview() {
+    var el = document.createElement("div");
+    el.className = "preview";
+    el.id = "demoPreview";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-labelledby", "demoPreviewTitle");
+    el.innerHTML =
+      '<div class="preview__panel">' +
+        '<p class="preview__kicker">معاينة محلية <span class="preview__chip">' + esc(demo.chip || "نموذج") + "</span></p>" +
+        '<h2 class="preview__title" id="demoPreviewTitle"></h2>' +
+        '<p class="preview__lead" id="demoPreviewLead"></p>' +
+        '<pre class="preview__msg" id="demoPreviewMsg" dir="rtl"></pre>' +
+        '<p class="preview__note">مفيش أي رسالة اتبعتت، ولا واتساب اتفتح، ولا أي بيانات اتبعتت لأي مكان. رقم الواتساب اللي على الصفحة بلايسهولدر، فالصفحة دي بتوريك الشكل بس.</p>' +
+        '<div class="preview__foot"><button type="button" class="btn btn--brass" id="demoPreviewClose">قفل المعاينة</button></div>' +
+      "</div>";
+    document.body.appendChild(el);
+    el.addEventListener("click", function (e) {
+      if (e.target === el || e.target.closest("#demoPreviewClose")) closePreview();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && el.classList.contains("is-open")) closePreview();
+    });
+    return el;
+  }
+
+  function openPreview(title, message, lead) {
+    if (!previewEl) previewEl = buildPreview();
+    lastFocus = document.activeElement;
+    $("#demoPreviewTitle", previewEl).textContent = title;
+    $("#demoPreviewLead", previewEl).textContent = lead || "ده نص الرسالة اللي كانت هتتبعت فعليًا في النسخة الحقيقية:";
+    $("#demoPreviewMsg", previewEl).textContent = message;
+    previewEl.classList.add("is-open");
+    document.body.classList.add("preview-open");
+    $("#demoPreviewClose", previewEl).focus();
+  }
+
+  function closePreview() {
+    if (!previewEl) return;
+    previewEl.classList.remove("is-open");
+    document.body.classList.remove("preview-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  if (!LIVE) {
+    document.addEventListener("click", function (e) {
+      var wa = e.target.closest(".wa-link, [data-empty-wa]");
+      if (wa) {
+        e.preventDefault();
+        openPreview("معاينة رسالة واتساب", wa.getAttribute("data-demo-msg") || filterMessage());
+        return;
+      }
+      var link = e.target.closest("[data-demo-contact]");
+      if (link) {
+        e.preventDefault();
+        openPreview("معاينة بيانات التواصل", link.getAttribute("data-demo-contact"),
+          "في النسخة الحقيقية الزرار ده بيعمل الآتي:");
       }
     });
-    $$("[data-empty-wa]").forEach(function (a) { a.setAttribute("href", waHref(filterMessage())); });
   }
 
   /* ---------- packages ---------- */
@@ -291,9 +370,17 @@
   }).join("");
 
   $("#footerBrand").innerHTML = '<a class="brand" href="#top">' + lockup() + "</a>";
+  /* في وضع النموذج: التليفون والإيميل كمان معاينة محلية، مفيش dial ولا mail */
+  var footPhone = LIVE
+    ? '<a href="tel:+' + WA_NUMBER + '"><span dir="ltr" class="num">' + esc(contact.phoneDisplay || "") + "</span></a>"
+    : '<a href="#" data-demo-contact="فتح واتساب/تليفون على الرقم ' + esc(contact.phoneDisplay || "") + ' (رقم بلايسهولدر، مش خط شغّال)"><span dir="ltr" class="num">' + esc(contact.phoneDisplay || "") + "</span></a>";
+  var footMail = contact.email
+    ? (LIVE
+      ? '<a href="mailto:' + esc(contact.email) + '">' + esc(contact.email) + "</a>"
+      : '<a href="#" data-demo-contact="فتح إيميل جديد على العنوان ' + esc(contact.email) + ' (عنوان نموذج، مش إيميل شغّال)">' + esc(contact.email) + "</a>")
+    : "";
   $("#footerMeta").innerHTML =
-    '<a href="tel:+' + WA_NUMBER + '"><span dir="ltr" class="num">' + esc(contact.phoneDisplay || "") + "</span></a>" +
-    (contact.email ? '<a href="mailto:' + esc(contact.email) + '">' + esc(contact.email) + "</a>" : "") +
+    footPhone + footMail +
     (C.licence && C.licence.line ? "<span>" + esc(C.licence.line) + "</span>" : "");
   $("#footerNote").textContent = C.demoNote || "";
 
@@ -353,6 +440,14 @@
     var waMsg = "السلام عليكم، أنا " + name + ".\n" +
       "مهتم بعمرة " + (tier === "all" ? "" : tierOf(tier).label + " ") + (month === "all" ? "في أي شهر مناسب" : "في " + monthText(month)) + ".\n" +
       "رقمي: " + phone + (notes ? "\nملاحظة: " + notes : "");
+
+    /* وضع النموذج: معاينة محلية بس، مفيش fetch ومفيش فتح واتساب */
+    if (!LIVE) {
+      status.dataset.state = "ok";
+      status.textContent = "دي معاينة محلية بس: الطلب مبعوتش لأي حد.";
+      openPreview("معاينة الطلب", waMsg);
+      return;
+    }
 
     if (C.webhookUrl) {
       var btn = $("#formSubmit");
