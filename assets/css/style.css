@@ -258,6 +258,12 @@ button,input,select,textarea{font:inherit;color:inherit}
   min-height:1.4em;
 }
 
+/* ---------- demo preview line ---------- */
+.demo-hint{
+  font-size:.86rem; line-height:1.8; color:var(--muted);
+  margin:1.2rem 0 0; max-width:46rem;
+}
+
 /* ---------- package grid ---------- */
 .grid-packages{
   display:grid; gap:clamp(12px, 1.6vw, 20px);

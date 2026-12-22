@@ -68,6 +68,14 @@
         (demo.text ? '<span class="demobar__text">' + esc(demo.text) + "</span>" : "");
     }
   }
+  var demoPreviewLine = $("#demoPreviewLine");
+  if (demoPreviewLine) {
+    if (LIVE) {
+      demoPreviewLine.parentNode.removeChild(demoPreviewLine);
+    } else {
+      demoPreviewLine.textContent = demo.previewLine || "";
+    }
+  }
   var demoChip = $("#demoChip");
   if (demoChip) {
     if (demoOff) {
